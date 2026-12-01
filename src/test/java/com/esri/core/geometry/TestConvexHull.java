@@ -65,6 +65,45 @@ public class TestConvexHull extends TestCase {
 	}
 
 	@Test
+	public void testMergedOperatorCoincidentPoints() {
+		Point point = new Point(1, 2, 3);
+		Geometry[] inputs = { point, point };
+		GeometryCursor hulls = OperatorConvexHull.local().execute(new SimpleGeometryCursor(inputs), true, null);
+		assertEquals(point, hulls.next());
+		assertNull(hulls.next());
+	}
+
+	@Test
+	public void testMergedOperatorCollinearPoints() {
+		Point start = new Point(0, 0);
+		Point end = new Point(2, 2);
+		Polyline inputLine = new Polyline();
+		inputLine.startPath(start);
+		inputLine.lineTo(1, 1);
+		Geometry[] inputs = { inputLine, end };
+		GeometryCursor hulls = OperatorConvexHull.local().execute(new SimpleGeometryCursor(inputs), true, null);
+		Geometry hull = hulls.next();
+		assertEquals(Geometry.Type.Polyline, hull.getType());
+		Polyline line = (Polyline) hull;
+		assertEquals(2, line.getPointCount());
+		Point first = line.getPoint(0);
+		Point second = line.getPoint(1);
+		assertTrue((first.equals(start) && second.equals(end))
+				|| (first.equals(end) && second.equals(start)));
+		assertNull(hulls.next());
+	}
+
+	@Test
+	public void testMergedOperatorEmptyCursor() {
+		SimpleGeometryCursor empty = new SimpleGeometryCursor(new Geometry[0]);
+		GeometryCursor hulls = OperatorConvexHull.local().execute(empty, true, null);
+		Geometry hull = hulls.next();
+		assertEquals(Geometry.Type.Polygon, hull.getType());
+		assertTrue(hull.isEmpty());
+		assertNull(hulls.next());
+	}
+
+	@Test
 	public static void testFewPoints() {
 		{
 			Polygon polygon = new Polygon();

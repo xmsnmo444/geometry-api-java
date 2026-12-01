@@ -731,22 +731,11 @@ public class GeometryEngine {
 	/**
 	 * Calculates the convex hull geometry.
 	 * 
-	 * See OperatorConvexHull.
-	 * 
 	 * @param geometry The input geometry.
-	 * @return Returns the convex hull.
-	 * 
-	 *            For a Point - returns the same point. For an Envelope -
-	 *            returns the same envelope. For a MultiPoint - If the point
-	 *            count is one, returns the same multipoint. If the point count
-	 *            is two, returns a polyline of the points. Otherwise computes
-	 *            and returns the convex hull polygon. For a Segment - returns a
-	 *            polyline consisting of the segment. For a Polyline - If
-	 *            consists of only one segment, returns the same polyline.
-	 *            Otherwise computes and returns the convex hull polygon. For a
-	 *            Polygon - If more than one path, or if the path isn't already
-	 *            convex, computes and returns the convex hull polygon.
-	 *            Otherwise returns the same polygon.
+	 * @return The convex hull as a {@link Point}, {@link Polyline}, or
+	 *         {@link Polygon}. An empty input yields an empty geometry of the
+	 *         same type.
+	 * @see OperatorConvexHull#execute(Geometry, ProgressTracker)
 	 */
 	public static Geometry convexHull(Geometry geometry) {
 		OperatorConvexHull op = (OperatorConvexHull) factory
@@ -757,16 +746,18 @@ public class GeometryEngine {
 	/**
 	 * Calculates the convex hull.
 	 * 
-	 * See OperatorConvexHull
-	 * 
 	 * @param geometries
 	 *            The input geometry array.
 	 * @param b_merge
 	 *            Put true if you want the convex hull of all the geometries in
 	 *            the array combined. Put false if you want the convex hull of
 	 *            each geometry in the array individually.
-	 * @return Returns an array of convex hulls. If b_merge is true, the result
-	 *         will be a one element array consisting of the merged convex hull.
+	 * @return One hull per input geometry, or a single merged hull if
+	 *         {@code b_merge} is true. The merged hull is a {@link Point} for
+	 *         one distinct XY position, a {@link Polyline} between the extremes
+	 *         for distinct collinear positions, and a {@link Polygon} otherwise.
+	 *         With no input vertices the merged hull is an empty polygon.
+	 * @see OperatorConvexHull#execute(GeometryCursor, boolean, ProgressTracker)
 	 */
 	public static Geometry[] convexHull(Geometry[] geometries, boolean b_merge) {
 		OperatorConvexHull op = (OperatorConvexHull) factory

@@ -40,7 +40,11 @@ public abstract class OperatorConvexHull extends Operator {
    * @param progress_tracker The progress tracker. Allows cancellation of a lengthy operation.
    * @param b_merge Put true if you want the convex hull of all the geometries in the cursor combined.
    * Put false if you want the convex hull of each geometry in the cursor individually.
-   * @return Returns a cursor over result convex hulls.
+   * @return A cursor yielding one hull per input geometry, or a single merged hull
+   * if {@code b_merge} is true. A merged hull with no input vertices is an empty
+   * {@link Polygon}. One distinct XY position yields a {@link Point}, distinct
+   * collinear positions yield a {@link Polyline} between the extremes, and
+   * non-collinear positions yield a polygon.
    */
   abstract public GeometryCursor execute(GeometryCursor geoms, boolean b_merge,
           ProgressTracker progress_tracker);
@@ -49,14 +53,9 @@ public abstract class OperatorConvexHull extends Operator {
    * Calculates the convex hull geometry.
    * @param geom The input geometry.
    * @param progress_tracker The progress tracker. Allows cancellation of a lengthy operation.
-   * @return Returns the convex hull.
-   * 
-   * Point - Returns the same point.
-   * Envelope - returns the same envelope.
-   * MultiPoint - If the point count is one, returns the same multipoint. If the point count is two, returns a polyline of the points. Otherwise, computes and returns the convex hull polygon.
-   * Segment - Returns a polyline consisting of the segment.
-   * Polyline - If consists of only one segment, returns the same polyline. Otherwise, computes and returns the convex hull polygon.
-   * Polygon - If more than one path or if the path isn't already convex, computes and returns the convex hull polygon. Otherwise, returns the same polygon.
+   * @return The convex hull as a {@link Point} for a single XY position, a
+   * {@link Polyline} for a linear hull, or a {@link Polygon} for an area.
+   * An empty input yields an empty geometry of the same type.
    */
   abstract public Geometry execute(Geometry geom,
           ProgressTracker progress_tracker);
